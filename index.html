@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>To-Do App</title>
+</head>
+<body>
+
+<h1>Simple To-Do App</h1>
+
+<input type="text" id="taskInput" placeholder="Enter task">
+<button onclick="addTask()">Add</button>
+
+<ul id="taskList"></ul>
+
+<script>
+async function loadTasks() {
+    const res = await fetch("/tasks");
+    const tasks = await res.json();
+
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach(task => {
+        const li = document.createElement("li");
+
+        li.innerHTML = `
+            ${task.text}
+            <button onclick="deleteTask(${task.id})">❌</button>
+        `;
+
+        list.appendChild(li);
+    });
+}
+
+async function addTask() {
+    const text = document.getElementById("taskInput").value;
+
+    await fetch("/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text })
+    });
+
+    document.getElementById("taskInput").value = "";
+    loadTasks();
+}
+
+async function deleteTask(id) {
+    await fetch("/delete/" + id, {
+        method: "POST"
+    });
+
+    loadTasks();
+}
+
+loadTasks();
+</script>
+
+</body>
+</html>
